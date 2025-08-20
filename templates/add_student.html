@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Student - AI Grading System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+    background-color: #EDEBFF; /* var(--background-light) */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1e1e2f; /* var(--text-dark) */
+}
+
+.navbar {
+    background-color: #3D52A0 !important; /* var(--primary-color) */
+}
+
+.navbar-brand, .nav-link, .text-white {
+    color: white !important;
+    font-weight: 600;
+}
+
+h2 span {
+    color: #7091E6; /* var(--secondary-color) */
+    font-weight: 700;
+}
+
+.btn-success, .btn-primary {
+    background-color: #7091E6; /* var(--secondary-color) */
+    border-color: #7091E6;
+    border-radius: 10px;
+    padding: 8px 16px;
+}
+
+.btn-success:hover, .btn-primary:hover {
+    background-color: #3D52A0; /* var(--primary-color) */
+    border-color: #3D52A0;
+}
+
+.btn-outline-light {
+    border-radius: 10px;
+    border-color: white;
+    color: white;
+}
+
+.btn-outline-light:hover {
+    background-color: white;
+    color: #3D52A0; /* primary color */
+}
+
+.card {
+    border: none;
+    border-radius: 1rem; /* match first code */
+    box-shadow: 0 4px 12px rgba(61, 82, 160, 0.15);
+    background-color: #EDEBFF;
+}
+
+.table thead {
+    background-color: #3D52A0; /* primary color */
+    color: white;
+}
+
+.alert-info {
+    background-color: #A9B8EA; /* var(--accent-medium) */
+    border: none;
+    color: #1e1e2f; /* text dark */
+    border-radius: 12px;
+}
+
+.badge {
+    border-radius: 8px;
+    font-size: 0.85em;
+}
+
+.btn-info {
+    background-color: #7091E6; /* secondary */
+    border-color: #7091E6;
+}
+
+.btn-info:hover {
+    background-color: #3D52A0;
+    border-color: #3D52A0;
+}
+
+.btn-warning {
+    color: #1e1e2f; /* dark text */
+}
+
+.add-student-btn i {
+    margin-right: 5px;
+}
+
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container" style="background-color: #3D52A0;">
+
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">📝 AI Grading System</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('add_student') }}">Add Student</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span class="text-white me-3">Welcome, {{ session.get('teacher_name', 'Teacher') }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-light">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h3 class="mb-4"><span>Add</span> New Student</h3>
+
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <form method="POST" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Student Name</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="roll_number" class="form-label">Roll Number / ID</label>
+                                <input type="text" class="form-control" id="roll_number" name="roll_number" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="answer_sheet" class="form-label">Upload Answer Sheet</label>
+                                <input type="file" class="form-control" id="answer_sheet" name="answer_sheet" accept=".pdf,.jpg,.jpeg,.png" required>
+                                <div class="form-text">Supported formats: PDF, JPG, PNG</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between mt-4">
+                                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i> Back to Dashboard
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Add Student
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Python cache/compiled files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+env/
+
+# Environment variables
+.env
+
+# OS / Editor junk files
+.DS_Store
+*.log
+*.sqlite3
+
+# Bytecode & packaging
+*.egg-info/
+dist/
+build/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation Results - AI Grading System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<style>
+    body {
+    background-color: #EDEBFF; /* var(--background-light) */
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1e1e2f; /* var(--text-dark) */
+}
+
+.navbar {
+    background-color: #3D52A0 !important; /* var(--primary-color) */
+}
+
+.navbar-brand, .nav-link, .text-white {
+    color: white !important;
+    font-weight: 600;
+}
+
+h2 span {
+    color: #7091E6; /* var(--secondary-color) */
+    font-weight: 700;
+}
+
+.btn-success, .btn-primary {
+    background-color: #7091E6; /* var(--secondary-color) */
+    border-color: #7091E6;
+    border-radius: 10px;
+    padding: 8px 16px;
+}
+
+.btn-success:hover, .btn-primary:hover {
+    background-color: #3D52A0; /* var(--primary-color) */
+    border-color: #3D52A0;
+}
+
+.btn-outline-light {
+    border-radius: 10px;
+    border-color: white;
+    color: white;
+}
+
+.btn-outline-light:hover {
+    background-color: white;
+    color: #3D52A0; /* primary color */
+}
+
+.card {
+    border: none;
+    border-radius: 1rem; /* match first code */
+    box-shadow: 0 4px 12px rgba(61, 82, 160, 0.15);
+    background-color: #EDEBFF;
+}
+
+.table thead {
+    background-color: #3D52A0; /* primary color */
+    color: white;
+}
+
+.alert-info {
+    background-color: #A9B8EA; /* var(--accent-medium) */
+    border: none;
+    color: #1e1e2f; /* text dark */
+    border-radius: 12px;
+}
+
+.badge {
+    border-radius: 8px;
+    font-size: 0.85em;
+}
+
+.btn-info {
+    background-color: #7091E6; /* secondary */
+    border-color: #7091E6;
+}
+
+.btn-info:hover {
+    background-color: #3D52A0;
+    border-color: #3D52A0;
+}
+
+.btn-warning {
+    color: #1e1e2f; /* dark text */
+}
+
+.add-student-btn i {
+    margin-right: 5px;
+}
+
+</style>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+             <div class="container" style="background-color: #3D52A0;">
+
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">📝 AI Grading System</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('add_student') }}">Add Student</a>
+                    </li>
+                </ul>
+                <div class="d-flex align-items-center">
+                    <span class="text-white me-3">Welcome, {{ session.get('teacher_name', 'Teacher') }}</span>
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-light">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- Success Alert for Immediate Feedback -->
+                <div class="alert alert-success mb-4" role="alert">
+                    <div class="d-flex">
+                        <div class="me-3">
+                            <i class="bi bi-check-circle-fill fs-3"></i>
+                        </div>
+                        <div>
+                            <h4 class="alert-heading mb-1">Evaluation Complete!</h4>
+                            <p class="mb-0">Student answer sheet has been evaluated successfully.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Results Card -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0">Evaluation Results</h3>
+                        <div>
+                            <a href="{{ url_for('download_report', student_id=student.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-download"></i> Download Report
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Student Details</h5>
+                                <p><strong>Name:</strong> {{ student.name }}</p>
+                                <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+                                <p><strong>File:</strong> {{ student.filename }}</p>
+                                <p><strong>Evaluation Date:</strong> {{ student.evaluation_date }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center p-4 rounded bg-light">
+                                    <h5 class="mb-3">Overall Score</h5>
+                                    <div class="progress mb-3" style="height: 25px;">
+                                        {% set percentage = (student.total_score / student.max_score) * 100 %}
+                                        <div class="progress-bar {% if percentage >= 70 %}bg-success{% elif percentage >= 40 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                             role="progressbar" 
+                                             style="width: {{ percentage }}%;"
+                                             aria-valuenow="{{ percentage }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            {{ percentage | round(1) }}%
+                                        </div>
+                                    </div>
+                                    <h4 class="mb-0">{{ student.total_score }} / {{ student.max_score }}</h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Question-by-Question Results -->
+                        <h5 class="mb-3">Detailed Question Analysis</h5>
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Question</th>
+                                        <th>Method</th>
+                                        <th>Score</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in report_data %}
+                                    <tr>
+                                        <td>{{ item.Page }}</td>
+                                        <td>{{ item.Method }}</td>
+                                        <td>
+                                            <span class="badge {% if item.Score >= 7 %}bg-success{% elif item.Score >= 5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                                {{ item.Score }}/10
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" 
+                                                    data-bs-target="#details{{ loop.index }}" aria-expanded="false">
+                                                <i class="bi bi-info-circle"></i> View Details
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr class="collapse" id="details{{ loop.index }}">
+                                        <td colspan="4" class="p-0">
+                                            <div class="p-3 bg-light">
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-3">
+                                                        <h6>Student's Answer:</h6>
+                                                        <div class="p-2 bg-white rounded border">
+                                                            <pre class="mb-0" style="white-space: pre-wrap;">{{ item['Extracted Answer'] }}</pre>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6 mb-3">
+                                                        <h6>Model Answer:</h6>
+                                                        <div class="p-2 bg-white rounded border">
+                                                            <pre class="mb-0" style="white-space: pre-wrap;">{{ item['Model Answer'] }}</pre>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% if item.Keywords %}
+                                                <div class="mt-2">
+                                                    <h6>Keywords Used:</h6>
+                                                    <p class="mb-0">{{ item.Keywords }}</p>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-between mb-4">
+                    <a href="{{ url_for('evaluate', student_id=student.id) }}" class="btn btn-outline-primary">
+                        <i class="bi bi-arrow-left"></i> Re-evaluate
+                    </a>
+                    
+                    <div>
+                        {% if show_dashboard_button %}
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                            <i class="bi bi-grid"></i> Return to Dashboard
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-scroll to the top of the page when loaded
+            window.scrollTo(0, 0);
+            
+            // Expand the first result details by default
+            const firstDetailButton = document.querySelector('[data-bs-target="#details1"]');
+            if (firstDetailButton) {
+                firstDetailButton.click();
+            }
+        });
+    </script>
+</body>
+</html>
